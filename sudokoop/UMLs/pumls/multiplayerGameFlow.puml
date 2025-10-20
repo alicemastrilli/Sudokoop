@@ -1,0 +1,25 @@
+@startuml MultiplayerGameFlow
+actor "Giocatore" as P
+participant "Client (Socket)" as C
+participant "Server (Game Controller)" as S
+participant "All Clients" as AC
+
+== Fase di selezione cella ==
+P -> C : Seleziona cella (focus)
+C -> S : Socket.emit("cellFocus", {rowIndex, colIndex, lobbyCode, color})
+S -> AC : Socket.emit("cellFocus", {rowIndex, colIndex, color})
+
+P -> C : Deseleziona cella (blur)
+C -> S : Socket.emit("cellDeselect", {rowIndex, colIndex, lobbyCode})
+S -> AC : Socket.emit("cellDeselect", {rowIndex, colIndex})
+
+== Fase di inserimento numero ==
+P -> C : Effettua una mossa (aggiornamento cella)
+C -> S : Socket.emit("cellUpdateMulti", {cellData, lobbyCode, username})
+S -> S : Elabora mossa, aggiorna stato partita e puzzle
+
+alt Partita in corso
+    S -> AC : Socket.emit("insertedNumber", updatedPartialPuzzle)
+    S -> AC : Socket.emit("afterUpdating", {result})
+end
+@enduml
